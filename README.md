@@ -2,6 +2,17 @@
 
 An interactive budgeting tool that helps users estimate whether a future salary can support their lifestyle in different U.S. cities.
 
+[Open the live calculator](https://aidana-kuat.github.io/Affordability-calculator/calculator.html)
+
+## Try an example
+
+Select **Try an example** to compare four cities on a $60,000 annual salary, a
+$300 monthly student loan payment, and $800 in other monthly spending. Using the
+tool's example rents, that leaves **$1,250/month in Pittsburgh** and a
+**$550/month shortfall in New York City**.
+
+![Example results showing the four-city budget comparison](docs/budget-example.webp)
+
 ## What it does
 
 The calculator takes a user's annual salary, selected city, monthly student-loan payment, and other monthly spending. It then estimates:
@@ -10,6 +21,7 @@ The calculator takes a user's annual salary, selected city, monthly student-loan
 - total monthly expenses
 - money remaining after expenses
 - an affordability status: **Comfortable**, **Manageable**, **Tight Budget**, or **Not Affordable**
+- a side-by-side comparison using the same budget across all four cities
 
 The current version includes Pittsburgh, Chicago, New York City, and Dallas, with city-specific rent estimates.
 
