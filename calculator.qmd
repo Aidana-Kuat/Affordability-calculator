@@ -1,82 +1,110 @@
 ---
-title: "Explore your budget"
+title: "Compare your monthly budget"
+toc: false
 ---
-### Enter Your Information
 
-<div style="max-width:500px">
+```{=html}
+<div class="budget-layout">
+  <form id="budget-form" class="budget-panel">
+    <h2>Your budget</h2>
+    <label for="salary">Annual salary before taxes ($)</label>
+    <input id="salary" name="salary" type="number" min="1" step="any" placeholder="60,000" required>
+    <label for="city">City</label>
+    <select id="city" name="city">
+      <option value="1400">Pittsburgh, PA</option>
+      <option value="2100">Chicago, IL</option>
+      <option value="3200">New York, NY</option>
+      <option value="1600">Dallas, TX</option>
+    </select>
+    <label for="loans">Monthly student loan payment ($)</label>
+    <input id="loans" name="loans" type="number" min="0" step="any" value="0">
+    <label for="spending">Other monthly spending ($)</label>
+    <input id="spending" name="spending" type="number" min="0" step="any" value="0">
+    <div class="budget-actions">
+      <button class="btn btn-primary" type="submit">Calculate</button>
+      <button class="btn btn-outline-dark" id="example" type="button">Try an example</button>
+    </div>
+  </form>
 
-Salary per year ($)
-
-<input id="salary" type="number" placeholder="60000">
-
-City
-
-<select id="city">
-<option value="1400">Pittsburgh, PA</option>
-<option value="2100">Chicago, IL</option>
-<option value="3200">New York, NY</option>
-<option value="1600">Dallas, TX</option>
-
-
-</select>
-
-Monthly student loan ($)
-
-<input id="loans" type="number" placeholder="300">
-
-Other monthly spending ($)
-
-<input id="spending" type="number" placeholder="800">
-
-<br><br>
-
-<button onclick="calculate()">Calculate</button>
-
+  <section class="budget-panel" aria-labelledby="results-heading">
+    <h2 id="results-heading">Monthly estimate</h2>
+    <div aria-live="polite">
+      <p id="budget-empty">Enter your salary or try the example to see your estimate.</p>
+      <div id="budget-results" hidden>
+        <p class="budget-balance"><strong id="balance"></strong> left per month</p>
+        <p id="status"></p>
+        <dl class="budget-breakdown">
+          <dt>Estimated take-home pay</dt><dd id="income"></dd>
+          <dt>Estimated rent</dt><dd id="rent"></dd>
+          <dt>Total spending including rent</dt><dd id="expenses"></dd>
+        </dl>
+      </div>
+    </div>
+    <p class="budget-note">Estimates use 75% of gross salary as take-home pay and fixed example rents. Actual take-home pay and rent vary.</p>
+  </section>
 </div>
 
-
-## Results
-
-<div id="results"></div>
+<section id="city-comparison" class="budget-panel budget-comparison" hidden>
+  <h2>Compare cities</h2>
+  <p>Salary, loan payments, and other spending are held constant across cities.</p>
+  <table class="table">
+    <thead><tr><th scope="col">City</th><th scope="col">Monthly rent</th><th scope="col">Monthly amount left</th></tr></thead>
+    <tbody id="city-results"></tbody>
+  </table>
+</section>
 
 <script>
+const form = document.querySelector('#budget-form');
+const { salary, city, loans, spending } = form.elements;
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-function calculate() {
+function renderBudget() {
+  const monthlyIncome = salary.valueAsNumber * 0.75 / 12;
+  const otherExpenses = (loans.valueAsNumber || 0) + (spending.valueAsNumber || 0);
+  const selectedRent = Number(city.value);
+  const expenses = selectedRent + otherExpenses;
+  const remaining = monthlyIncome - expenses;
 
-let salary = document.getElementById("salary").value
-let rent = document.getElementById("city").value
-let loans = document.getElementById("loans").value
-let spending = document.getElementById("spending").value
+  let status = 'Not Affordable';
+  if (remaining > 1000) status = 'Comfortable';
+  else if (remaining > 300) status = 'Manageable';
+  else if (remaining > 0) status = 'Tight Budget';
 
-salary = Number(salary)
-rent = Number(rent) //Every city has its own rent prices
-loans = Number(loans)
-spending = Number(spending)
+  document.querySelector('#balance').textContent = currency.format(remaining);
+  document.querySelector('#status').textContent = `${city.selectedOptions[0].text} · ${status}`;
+  document.querySelector('#income').textContent = currency.format(monthlyIncome);
+  document.querySelector('#rent').textContent = currency.format(selectedRent);
+  document.querySelector('#expenses').textContent = currency.format(expenses);
 
-let monthlyIncome = salary * 0.75 / 12 //75% of your salary after taxes
-let expenses = rent + loans + spending
-let remaining = monthlyIncome - expenses
+  const cityRows = Array.from(city.options, option => {
+    const rent = Number(option.value);
+    const row = document.createElement('tr');
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = option.text;
+    row.append(name);
+    row.insertCell().textContent = currency.format(rent);
+    row.insertCell().textContent = currency.format(monthlyIncome - (rent + otherExpenses));
+    return row;
+  });
 
-let status = ""
-
-if (remaining > 1000) {
-status = "Comfortable"
+  document.querySelector('#city-results').replaceChildren(...cityRows);
+  document.querySelector('#budget-empty').hidden = true;
+  document.querySelector('#budget-results').hidden = false;
+  document.querySelector('#city-comparison').hidden = false;
 }
-else if (remaining > 300) {
-status = "Manageable"
-}
-else if (remaining > 0) {
-status = "Tight Budget"
-}
-else {
-status = "Not Affordable"
-}
 
-document.getElementById("results").innerHTML = `
-<h3>Monthly Income After Tax: $${monthlyIncome.toFixed(0)}</h3>
-<h3>Total Expenses: $${expenses}</h3>
-<h2>Money Left: $${remaining.toFixed(0)}</h2>
-<h2>Status: ${status}</h2>
-`
-}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  renderBudget();
+});
+
+document.querySelector('#example').addEventListener('click', () => {
+  salary.value = 60000;
+  city.selectedIndex = 0;
+  loans.value = 300;
+  spending.value = 800;
+  form.requestSubmit();
+});
 </script>
+```
